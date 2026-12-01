@@ -87,10 +87,60 @@ function generateRoomCode() {
   return code;
 }
 
-function getRandomWord(usedWords) {
-  const available = [...clues.keys()].filter(w => !usedWords.includes(w));
-  if (available.length === 0) return 'reloj';
-  return available[Math.floor(Math.random() * available.length)];
+const expertClues = new Map([
+  ['eclipse solar', 'Por unos minutos, alguien le roba al día su luz.'],
+  ['máquina del tiempo', 'Podrías usarla para llegar ayer en vez de llegar tarde.'],
+  ['lluvia de meteoros', 'Lo que cae del cielo parece revelar un montón de estrellas fugaces.'],
+  ['castillo de naipes', 'Construcción de varios pisos que se derrumba con un soplido.'],
+  ['caballo de Troya', 'Fue un regalo enorme con una sorpresa militar escondida.'],
+  ['aurora boreal', 'Una cortina de colores baila al norte cuando cae la noche.'],
+  ['biblioteca embrujada', 'Aquí hay libros que podrían moverse solos incluso cuando no hay nadie.'],
+  ['isla flotante', 'Tiene tierra y árboles, pero para llegar te servirían más alas que un barco.'],
+  ['monstruo del lago Ness', 'Muchos dicen que vive bajo el agua y casi nadie logra fotografiarlo.'],
+  ['ciudad submarina', 'Sus habitantes vivirían entre edificios bajo las olas.'],
+  ['efecto dominó', 'Una fichita cae y luego todo el mundo hace lo mismo.'],
+  ['el laberinto del minotauro', 'El que se pierde entre estos pasillos se puede topar con un guardián con cuernos.'],
+  ['montaña rusa abandonada', 'Sus vagones solían llenarse de gritos, hoy solo se oye el viento.'],
+  ['tren fantasma', 'Tiene rieles y pasajeros que podrían atravesar las paredes.'],
+  ['faro en una tormenta', 'Mientras el mar ruge, una luz en lo alto sigue señalando el camino.'],
+  ['camaleón camuflado', 'Mira bien esa rama. Tal vez la rama te esté mirando.'],
+  ['globo aerostático', 'Viajo sobre las casas gracias a una bolsa gigante llena de aire caliente.'],
+  ['caja de Pandora', 'Parecía mejor idea dejar la tapa cerrada.'],
+  ['biblioteca infinita', 'Nunca alcanzarías el último estante por más que caminaras.'],
+  ['puente colgante', 'Cruzo abismos y las cuerdas me mantienen en el aire.'],
+  ['marioneta sin hilos', 'Antes necesitaba que alguien moviera sus brazos; ahora decide adónde ir.'],
+  ['torre de Babel', 'Querían alcanzar el cielo y acabaron hablando idiomas distintos.'],
+  ['desierto en un reloj de arena', 'Un paisaje de dunas cabe entre dos cristales y cae grano a grano.'],
+  ['gato astronauta', 'Lleva casco para respirar y, con suerte, sus nueve vidas todavía completas.'],
+  ['museo de noche', 'Cierran las puertas y las piezas de la exhibición parecen cobrar vida.'],
+  ['barco en una botella', 'Tiene velas y casco, pero nunca ha salido del vidrio.'],
+  ['dragón de origami', 'Con suficientes dobleces, un papel termina con alas y dientes.'],
+  ['volcán bajo el hielo', 'La roca fundida esconde su calor debajo de una capa congelada.'],
+  ['estación espacial', 'Es una casa que da vueltas alrededor del planeta junto con sus habitantes.'],
+  ['robot desarmado', 'Tengo todas las piezas para obedecerte, pero todavía están sobre la mesa.'],
+  ['ciudad al revés', 'Aquí mirar hacia el suelo podría hacerte ver los tejados.'],
+  ['espejo infinito', 'Cada reflejo guarda otro reflejo un poquito más pequeño.'],
+  ['pirata de las nubes', 'Busca tesoros en un barco que necesita viento, pero jamás toca el agua.'],
+  ['mapa del tesoro quemado', 'Todavía se ve una X, aunque faltan las esquinas ennegrecidas.'],
+  ['castillo de hielo derritiéndose', 'Sus torres transparentes van perdiendo la forma bajo el sol.'],
+  ['jardín bioluminiscente', 'Apagas las luces, pero las plantas siguen alumbrando el sendero.'],
+  ['reloj de bolsillo embrujado', 'Cabe en tu mano y sus agujas se mueven solas cuando llega la medianoche.'],
+  ['sirena robot', 'Tiene escamas metálicas y una voz capaz de volver loco al capitán.'],
+  ['detective invisible', 'Resuelve casos sin que nadie pueda verle la cara.'],
+  ['cine bajo el agua', 'La película empieza cuando los espectadores se acomodan con sus máscaras de buceo.']
+]);
+
+function getRandomWord(room) {
+  const pool = room.expert ? expertClues : clues;
+  const history = room.expert ? room.expertWords : room.usedWords;
+  let available = [...pool.keys()].filter(word => !history.has(word));
+  if (!available.length) {
+    history.clear();
+    available = [...pool.keys()].filter(word => word !== room.currentWord);
+  }
+  const word = available[Math.floor(Math.random() * available.length)];
+  history.add(word);
+  return word;
 }
 
 function createRoom(code) {
@@ -102,7 +152,8 @@ function createRoom(code) {
     totalRounds: 10,
     drawerIndex: 0,
     currentWord: '',
-    usedWords: [],
+    usedWords: new Set(),
+    expertWords: new Set(),
     timer: null,
     timeLeft: 60
   };
@@ -116,10 +167,9 @@ function startRound(room) {
     return;
   }
 
-  const word = getRandomWord(room.usedWords);
+  const word = getRandomWord(room);
   room.currentWord = word;
-  room.usedWords.push(word);
-  room.timeLeft = 60;
+  room.timeLeft = room.roundSeconds;
   room.state = 'playing';
   room.hintUsed = false;
 
@@ -139,7 +189,8 @@ function startRound(room) {
     role: 'guesser',
     round: room.round,
     totalRounds: room.totalRounds,
-    wordLength: [...word].length
+    wordLength: [...word].length,
+    wordPattern: word.split(' ').map(part => [...part].length)
   });
 
   // Broadcast round start
@@ -148,7 +199,9 @@ function startRound(room) {
     totalRounds: room.totalRounds,
     drawerName: drawer.name,
     guesserName: guesser.name,
-    timeLeft: 60,
+    timeLeft: room.timeLeft,
+    expert: room.expert,
+    streak: room.streak,
     scores: room.players.map(p => ({ name: p.name, score: p.score }))
   });
 
@@ -163,6 +216,7 @@ function startRound(room) {
 
     if (room.timeLeft <= 0) {
       clearInterval(room.timer);
+      room.streak = 0;
       room.state = 'betweenRounds';
       // Nobody guessed — reveal word
       io.to(room.code).emit('roundEnd', {
@@ -202,10 +256,12 @@ io.on('connection', (socket) => {
     const room = rooms.get(socket.data.roomCode);
     return room?.players.some(player => player.id === socket.id) ? room : undefined;
   }
-  registerGames(io, socket, currentRoom, memes, (room, rounds) => {
+  registerGames(io, socket, currentRoom, memes, (room, rounds, expert) => {
     room.round = 0;
     room.totalRounds = rounds;
-    room.usedWords = [];
+    room.expert = expert;
+    room.roundSeconds = expert ? 40 : 60;
+    room.streak = 0;
     room.players.forEach(player => { player.score = 0; });
     room.drawerIndex = Math.random() < 0.5 ? 0 : 1;
     io.to(room.code).emit('classicStart');
@@ -238,7 +294,7 @@ io.on('connection', (socket) => {
         room.players[room.drawerIndex].id === socket.id) return;
     room.hintUsed = true;
     const word = room.currentWord;
-    io.to(socket.id).emit('hint', clues.get(word));
+    io.to(socket.id).emit('hint', (room.expert ? expertClues : clues).get(word));
   });
 
   socket.on('createRoom', (name, callback) => {
@@ -322,7 +378,9 @@ io.on('connection', (socket) => {
       room.state = 'betweenRounds';
 
       // Points: more time left = more points (min 50, max 100)
-      const points = Math.max(50, Math.round(50 + (room.timeLeft / 60) * 50));
+      room.streak++;
+      const bonus = room.expert ? Math.min(30, (room.streak - 1) * 10) : 0;
+      const points = Math.max(50, Math.round(50 + (room.timeLeft / room.roundSeconds) * 50)) + bonus;
       guesser.score += points;
 
       // Drawer also gets some points
@@ -334,6 +392,7 @@ io.on('connection', (socket) => {
         word: room.currentWord,
         guesserName: guesser.name,
         points,
+        bonus,
         scores: room.players.map(p => ({ name: p.name, score: p.score }))
       });
 
