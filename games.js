@@ -47,7 +47,35 @@ const art = [
     ['Techo', '#f43f5e', 'M115 167L171 115L230 167Z'],
     ['Puerta', '#f97316', 'M159 188H184V226H159Z'],
     ['Ventana', '#ffffff', 'M192 180H211V199H192Z']
-  ], details: 'M201 180v19m-9-9h19' }
+  ], details: 'M201 180v19m-9-9h19' },
+  { name: 'Festival de faroles', regions: [
+    ['Noche', '#312e81', 'M12 12H308V248H12Z'],
+    ['Luna', '#facc15', 'M227 56A24 24 0 1 1 179 56A24 24 0 1 1 227 56Z'],
+    ['Montes', '#a855f7', 'M12 162L69 102L118 151L161 111L215 153L265 113L308 151V212H12Z'],
+    ['Río', '#38bdf8', 'M12 189Q116 159 209 190Q264 204 308 184V248H12Z'],
+    ['Puente', '#f97316', 'M24 220Q112 116 205 220H188Q113 146 43 220Z'],
+    ['Techo de pagoda', '#f43f5e', 'M233 173L268 137L304 173Z'],
+    ['Pared de pagoda', '#fda4af', 'M241 173H294V213H241Z'],
+    ['Puerta', '#312e81', 'M261 185H274V213H261Z'],
+    ['Farol grande', '#f43f5e', 'M47 62Q68 47 86 63V88Q67 104 47 88Z'],
+    ['Farol pequeño', '#facc15', 'M116 36Q129 25 142 36V56Q129 67 116 56Z'],
+    ['Farol de la derecha', '#f472b6', 'M251 80Q269 67 286 80V101Q269 114 251 101Z'],
+    ['Reflejo', '#ddd6fe', 'M119 232Q162 211 223 229Q167 222 119 232Z']
+  ], details: 'M66 50v-15m0 64v10m63-81V16m0 46v8m140 2V52m0 55v11M55 219q62-64 125-2M30 231q17-6 28 0m167 4q25-10 53-2' },
+  { name: 'Observatorio sobre Saturno', regions: [
+    ['Espacio', '#312e81', 'M12 12H308V248H12Z'],
+    ['Nebulosa', '#a855f7', 'M14 83Q97 8 169 61Q219 105 307 33V84Q215 151 145 92Q82 48 14 128Z'],
+    ['Saturno', '#f97316', 'M235 81A43 43 0 1 1 149 81A43 43 0 1 1 235 81Z'],
+    ['Anillos', '#facc15', 'M120 104Q120 91 189 76Q257 61 269 74Q266 87 199 104Q128 121 120 104Z'],
+    ['Luna lejana', '#ddd6fe', 'M82 130A23 23 0 1 1 36 130A23 23 0 1 1 82 130Z'],
+    ['Suelo lunar', '#a855f7', 'M12 211Q81 175 156 204Q220 216 308 184V248H12Z'],
+    ['Cúpula', '#38bdf8', 'M120 204Q117 141 178 141Q235 141 235 204Z'],
+    ['Ventana', '#ffffff', 'M153 193Q152 154 181 154Q211 153 210 193Z'],
+    ['Base', '#ddd6fe', 'M111 204H244V226H111Z'],
+    ['Antena', '#f472b6', 'M226 151L251 119L270 134L242 160Z'],
+    ['Panel solar', '#38bdf8', 'M42 183L102 166L115 189L55 206Z'],
+    ['Cráter', '#312e81', 'M242 231Q266 208 295 221Q278 237 242 231Z']
+  ], details: 'M190 204v22m-48-22v22m87-75-15 28M62 179l13 24m5-29 13 23M271 37v16m-8-8h16M107 64v12m-6-6h12M138 131v10m-5-5h10' }
 ];
 const palette = ['#f43f5e', '#fda4af', '#a855f7', '#facc15', '#22c55e', '#ddd6fe', '#312e81', '#f472b6', '#38bdf8', '#ffffff', '#f97316'];
 const clean = (value, limit) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
@@ -96,7 +124,7 @@ module.exports = function registerGames(io, socket, currentRoom, memes, startCla
     clearTimeout(previous?.timer);
     if (mode === 'classic') {
       room.activity = undefined;
-      startClassic(room, [4, 6, 10, 15, 20, 30].includes(data.rounds) ? data.rounds : 10);
+      startClassic(room, [4, 6, 10, 15, 20, 30].includes(data.rounds) ? data.rounds : 10, data.expert === true);
       return;
     }
 
@@ -121,7 +149,8 @@ module.exports = function registerGames(io, socket, currentRoom, memes, startCla
       activity.cells = flag.grid.map((color, index) => index % 3 === 0 ? color : null);
       activity.fixed = activity.cells.map(color => color !== null);
     } else if (mode === 'color') {
-      const picture = art[turn % art.length];
+      room.artOrder ||= shuffled(art.length);
+      const picture = art[room.artOrder[turn % art.length]];
       activity.title = picture.name;
       activity.colors = palette;
       activity.target = picture.regions.map(([, color]) => palette.indexOf(color));
