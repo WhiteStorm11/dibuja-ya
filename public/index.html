@@ -1003,7 +1003,8 @@ socket.on('role', (data) => {
   } else {
     wordRole.textContent = '🔍 ADIVINA EL DIBUJO';
     // Show underscores as hint
-    wordHint.textContent = '_ '.repeat(data.wordLength).trim();
+    wordHint.textContent = (data.wordPattern || [data.wordLength])
+      .map(length => '_ '.repeat(length).trim()).join(' / ');
     toolsBar.classList.add('tools-disabled');
     chatInputRow.hidden = false;
   }
@@ -1012,7 +1013,8 @@ socket.on('role', (data) => {
 socket.on('roundStart', (data) => {
   document.getElementById('roundBadge').textContent = `Ronda ${data.round}/${data.totalRounds}`;
   updateScores(data.scores, data.drawerName);
-  addChatMsg('', `🎨 Ronda ${data.round} — ${data.drawerName} dibuja`, 'system');
+  const streakText = data.expert && data.streak ? ` · 🔥 Racha de ${data.streak}` : '';
+  addChatMsg('', `🎨 Ronda ${data.round} — ${data.drawerName} dibuja${streakText}`, 'system');
 
   // Hide overlay
   document.getElementById('roundOverlay').classList.remove('active');
