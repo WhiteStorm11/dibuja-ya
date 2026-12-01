@@ -9,52 +9,25 @@ const catalogGames = [
 ];
 const drawingModes = new Set(['classic', 'challenge', 'color']);
 const challengeIdeas = [
-  'Un gato vendiendo empanadas en la Luna', 'Una arepa con capa de superhéroe',
-  'Un dinosaurio tratando de tomarse una selfie', 'Una tortuga ganando una carrera de Fórmula 1',
-  'Dos fantasmas que se asustan entre sí', 'Un pingüino tomando el sol en Cartagena',
-  'Un robot enamorado de una tostadora', 'Un volcán que hace burbujas de jabón',
-  'Una abeja repartiendo pizzas en bicicleta', 'Un aguacate aprendiendo a bailar salsa',
-  'Un perro dirigiendo una orquesta de gatos', 'Una ballena que se olvidó de su paraguas',
-  'Un cocodrilo en la silla del dentista', 'Una montaña rusa que pasa por las nubes',
-  'Un caracol haciendo entregas urgentes', 'Una sirena jugando fútbol bajo el agua',
-  'Un monstruo que tiene miedo a las cosquillas', 'Un conejo con el trabajo de cuidar la Luna',
-  'Una sandía haciendo surf', 'Una impresora que solo imprime hamburguesas',
-  'Un dragón preparando un chocolate caliente', 'Un pulpo jugando ocho partidas a la vez',
-  'Una medusa dando clases de baile', 'Dos marcianos celebrando un cumpleaños',
-  'Un oso tratando de esconderse detrás de una flor', 'Un mapache robándose una piñata',
-  'Una flor tomando fotos en un safari', 'Un tiburón cuidando una tienda de dulces',
-  'Un zorro tratando de caminar con tacones', 'Un cohete que aterriza en un plato de sopa',
-  'Una rana presentando el noticiero', 'Un dinosaurio haciendo mercado con un carrito diminuto',
-  'Un pollito con su propia banda de rock', 'Dos pandas armando un mueble sin instrucciones',
-  'Un extraterrestre descubriendo el café', 'Un perro y un gato cambiando de trabajo'
+  'Una gota de agua', 'Una montaña', 'Un río', 'Un pulpo', 'Un ladrón', 'Un candado',
+  'Un peón de ajedrez', 'Un pato', 'Una rana', 'Un pez', 'Un gato', 'Un perro', 'Un conejo',
+  'Un león', 'Un pingüino', 'Un panda', 'Una abeja', 'Una mariquita', 'Una tortuga',
+  'Un cocodrilo', 'Una medusa', 'Una foca', 'Una serpiente', 'Un caracol', 'Un erizo',
+  'Una estrella de mar', 'Una nube', 'Un rayo', 'Una cascada', 'Un volcán', 'Un arcoíris',
+  'Un girasol', 'Un cactus', 'Una palmera', 'Una fogata', 'Una isla', 'Una cueva',
+  'Un lápiz', 'Un borrador', 'Una llave', 'Una escalera', 'Un imán', 'Un cofre',
+  'Un reloj', 'Una linterna', 'Un balde', 'Un sobre', 'Una taza', 'Un sombrero',
+  'Una cometa', 'Un trompo', 'Un dado', 'Una guitarra', 'Una silla', 'Una escoba',
+  'Un balón', 'Una bicicleta', 'Un bus', 'Una canoa', 'Un submarino', 'Un tractor',
+  'Un pirata', 'Un payaso', 'Una bruja', 'Un robot', 'Un bombero', 'Un esqueleto',
+  'Una arepa', 'Una empanada', 'Una fresa', 'Un tomate', 'Una zanahoria', 'Una dona',
+  'Una pizza', 'Una piña', 'Un aguacate', 'Un helado', 'Un pastel', 'Un pan',
+  'Un gato dormido', 'Un perro con sombrero', 'Una vaca en una montaña',
+  'Un pulpo con gafas', 'Un pato bajo la lluvia', 'Una rana con corona',
+  'Un ladrón con un saco', 'Un pirata con un mapa', 'Un oso con un globo',
+  'Una tortuga con una flor', 'Una casa junto a un río', 'Un pez con una burbuja'
 ];
 const colorNames = ['Rojo', 'Rosa claro', 'Morado', 'Amarillo', 'Verde', 'Lavanda', 'Índigo', 'Fucsia', 'Azul', 'Blanco', 'Naranja'];
-const expertIdeas = [
-  'Una estación de metro inundada donde los peces esperan un tren fantasma',
-  'Un castillo hecho de hielo que se derrite durante un eclipse',
-  'Una biblioteca dentro de una ballena, iluminada por medusas',
-  'Un gato astronauta reparando su nave con un tenedor mientras un alienígena le roba el casco',
-  'Un museo en el que todos los retratos intentan escapar de sus marcos',
-  'Una brújula gigante que dirige el tráfico de barcos voladores sobre Cartagena',
-  'Un reloj de arena que contiene una ciudad de día arriba y de noche abajo',
-  'Un pulpo criminal dejando ocho huellas distintas en la escena de un robo',
-  'Un faro abandonado que funciona con luciérnagas y guía un barco de papel',
-  'Dos dragones que compiten cocinando, pero uno congela y el otro quema todo',
-  'Un robot con una pecera por cabeza, buscando el último pez de la ciudad',
-  'Una montaña rusa suspendida sobre un mercado en medio de una tormenta',
-  'Una sirena y un astronauta intercambiando sus cascos en una estación submarina',
-  'Una máquina del tiempo que convierte todo lo que toca en origami',
-  'Un detective invisible siguiendo las pisadas luminosas de un ladrón',
-  'Un tren pasando por una cima de cristal reflejada en un lago al revés',
-  'Una cafetería en Saturno donde la gravedad desaparece cada cinco minutos',
-  'Un camaleón que se vuelve del color de un tablero de ajedrez en plena partida',
-  'Una feria nocturna dentro de una botella, con rueda gigante y fuegos artificiales',
-  'Un mapache y un cuervo descifrando un mapa del tesoro que se está incendiando',
-  'Un jardín mecánico que florece cuando alguien le da cuerda a la luna',
-  'Un barco hundido convertido en cine al que llegan tiburones con palomitas',
-  'Un laberinto que gira cada vez que el minotauro se queda dormido',
-  'Una ciudad dividida por una puerta: de un lado llueve, del otro cae lava'
-];
 const ideaHistory = new Map();
 
 function nextIdea(ideas) {
@@ -159,13 +132,8 @@ function showGameMenu() {
     const card = actionButton(title, () => {
       options.replaceChildren();
       if (mode === 'classic') {
-        const label = element('label', '', options, 'game-action');
-        const expert = element('input', '', label);
-        expert.type = 'checkbox';
-        expert.checked = true;
-        label.append(' Experto · 40 segundos y puntos por racha');
         for (const rounds of [4, 6, 10, 15, 20, 30]) {
-          actionButton(`${rounds} rondas`, () => selectGame(mode, { rounds, expert: expert.checked }), options);
+          actionButton(`${rounds} rondas`, () => selectGame(mode, { rounds }), options);
         }
       } else if (mode === 'puzzle') {
         for (const size of [3, 4]) {
@@ -393,9 +361,6 @@ function renderChallenge(game) {
     const prompt = input('¿Qué quieres que dibuje?', 150);
     actionButton('🎲 Dame una idea', () => {
       prompt.value = nextIdea(challengeIdeas);
-    });
-    actionButton('🔥 Reto extremo', () => {
-      prompt.value = nextIdea(expertIdeas);
     });
     actionButton('Enviar reto', () => act('prepare', prompt.value));
     return;
